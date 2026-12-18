@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swiftwam"
+version = "1.0.0"
+description = "SwiftWAM: rolling multi-horizon latent world-action models from scratch for real-time manipulation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.6",
+  "numpy",
+  "h5py",
+  "transformers>=4.57",
+  "opencv-python",
+]
+
+[project.optional-dependencies]
+data = ["scipy", "trimesh", "imageio"]   # scripts/data_*.sh
+
+[tool.setuptools.packages.find]
+include = ["swiftwam*"]
+
+[tool.setuptools.package-data]
+"swiftwam.datagen" = ["lists/*"]

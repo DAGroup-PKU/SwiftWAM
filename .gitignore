@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+runs/
+checkpoints/
+weights/
+data/
+*.pt
+*.npy
+*.npz
+.DS_Store

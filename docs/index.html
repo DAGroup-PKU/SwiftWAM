@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation</title>
+  <meta name="description" content="SwiftWAM learns a rolling visual plan and turns it into actions. See three bimanual robot demonstrations and benchmarks for closed-loop control at up to 30 Hz on one RTX 4090.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SwiftWAM · Real-time robotic manipulation">
+  <meta property="og:description" content="Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation">
+  <meta property="og:image" content="https://dagroup-pku.github.io/SwiftWAM/assets/teaser_swiftwam.png">
+  <meta property="og:image:alt" content="SwiftWAM robot cleanup sequence, model overview and benchmark results">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation">
+  <meta name="citation_author" content="Hao Chen">
+  <meta name="citation_author" content="Guodong Lv">
+  <meta name="citation_author" content="Kewei Zhang">
+  <meta name="citation_author" content="Wenbo Huang">
+  <meta name="citation_author" content="Yintianrun Zhang">
+  <meta name="citation_author" content="Daquan Zhou">
+  <meta name="citation_publication_date" content="2026/12/17">
+  <meta name="citation_arxiv_id" content="2612.29342">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.29342">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.29342">
+  <meta property="og:url" content="https://dagroup-pku.github.io/SwiftWAM/">
+  <meta property="og:image:width" content="3000">
+  <meta property="og:image:height" content="1682">
+  <link rel="canonical" href="https://dagroup-pku.github.io/SwiftWAM/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    /* Keep the entry point readable if opened outside the site directory. */
+    :where(img,video) { max-width:100%; height:auto }
+    :where(pre) { white-space:pre-wrap; overflow-wrap:anywhere }
+    .bundle-hint { padding:1rem; margin:0; font:16px/1.5 system-ui,sans-serif; color:#182739; background:#f6f8fa }
+  </style>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <svg width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2.5H6A2 2 0 0 0 4 4.5v15A2 2 0 0 0 6 21.5h12a2 2 0 0 0 2-2v-11ZM14 2.5v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.09 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.39.96.1-.75.4-1.27.73-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.32 3.19 1.19a11.2 11.2 0 0 1 5.8 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.71 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="i-cite" viewBox="0 0 24 24"><path d="M9 3H8a3 3 0 0 0-3 3v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a3 3 0 0 0 3 3h1M15 3h1a3 3 0 0 1 3 3v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a3 3 0 0 1-3 3h-1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8a1 1 0 0 1 1.5-.87l12.2 7.2a1 1 0 0 1 0 1.74l-12.2 7.2a1 1 0 0 1-1.5-.87Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M7.5 5v14M16.5 5v14"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="13" height="13" x="8" y="8" rx="2"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  </svg>
+  <p class="bundle-hint">The page styles did not load. Extract the full website folder and open <b>docs/index.html</b> alongside <b>style.css</b>, <b>site.js</b> and <b>assets/</b>.</p>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap nav-row">
+      <a href="#top" class="institution" aria-label="Peking University · Back to top"><img src="assets/pku.png" width="148" height="42" alt="Peking University"></a>
+      <button class="icon-btn toggle-menu" aria-expanded="false" aria-controls="nav" aria-label="Navigation" hidden>
+        <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <nav id="nav" aria-label="Sections">
+        <a href="#demos">Demos</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+        <a class="nav-source" href="https://github.com/DAGroup-PKU/SwiftWAM" target="_blank" rel="noopener" aria-label="GitHub repository"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero" aria-labelledby="title">
+      <img class="traces" width="1" height="1" src="assets/traces.svg" alt="" aria-hidden="true">
+      <h1 id="title">
+        <img src="assets/wordmark.svg" width="450" height="76" alt="SwiftWAM"><span class="sr-only">: </span>
+        <span class="subtitle">Rolling <span class="compound">Multi-Horizon</span> Latent <span class="compound">World-Action</span> Models<span class="line"> from Scratch for <span class="compound">Real-Time</span> Manipulation</span></span>
+      </h1>
+      <div class="byline">
+        <ul class="authors" aria-label="Authors">
+          <li>Hao Chen</li>
+          <li>Guodong Lv</li>
+          <li>Kewei Zhang</li>
+          <li>Wenbo Huang</li>
+          <li>Yintianrun Zhang</li>
+          <li>Daquan Zhou<sup aria-label="Corresponding author">†</sup></li>
+        </ul>
+        <p class="affiliation">Peking University<span><sup>†</sup> Corresponding author</span></p>
+      </div>
+      <div class="actions" role="group" aria-label="Paper and resources">
+        <a class="pill paper" href="https://arxiv.org/abs/2612.29342" target="_blank" rel="noopener noreferrer" title="Read arXiv:2612.29342">
+          <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
+        <a class="pill code" href="https://github.com/DAGroup-PKU/SwiftWAM" target="_blank" rel="noopener noreferrer" title="Source code on GitHub">
+          <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-github"/></svg>Code</a>
+        <a class="pill models" href="https://huggingface.co/Laplx/SwiftWAM" target="_blank" rel="noopener noreferrer" title="RoboTwin and LIBERO checkpoints on Hugging Face">
+          <span class="hf" aria-hidden="true">🤗</span>Models</a>
+        <a class="pill bib" href="#citation"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-cite"/></svg>BibTeX</a>
+      </div>
+    </section>
+
+    <section class="wrap demos" id="demos" aria-labelledby="demo-title">
+      <div class="gallery-head">
+        <h2 id="demo-title"><span class="record-dot"></span>Real-world demos</h2>
+        <span class="platform">COBOT MAGIC</span>
+        <button class="toggle-loops" hidden>
+          <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause previews</span>
+        </button>
+      </div>
+      <div class="gallery">
+        <a class="clip" href="assets/video/conveyor.mp4" aria-label="Watch conveyor stacking, 48 seconds" data-demo="conveyor">
+          <video muted playsinline loop preload="none" poster="assets/video/conveyor.jpg" data-src="assets/video/conveyor-loop.mp4" aria-hidden="true"></video>
+          <span class="clip-label"><span class="play"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>Conveyor stacking</span>
+          <span class="duration">0:48</span>
+        </a>
+        <a class="clip" href="assets/video/serving.mp4" aria-label="Watch the robot serve cards and seeds, 31 seconds" data-demo="serving">
+          <video muted playsinline loop preload="none" poster="assets/video/serving.jpg" data-src="assets/video/serving-loop.mp4" aria-hidden="true"></video>
+          <span class="clip-label"><span class="play"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>Serving cards &amp; seeds</span>
+          <span class="duration">0:31</span>
+        </a>
+        <a class="clip" href="assets/video/cleanup.mp4" aria-label="Watch bimanual tabletop cleanup, 47 seconds" data-demo="cleanup">
+          <video muted playsinline loop preload="none" poster="assets/video/cleanup.jpg" data-src="assets/video/cleanup-loop.mp4" aria-hidden="true"></video>
+          <span class="clip-label"><span class="play"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>Tabletop cleanup</span>
+          <span class="duration">0:47</span>
+        </a>
+      </div>
+      <div class="pagination" hidden>
+        <button aria-label="Show conveyor stacking" aria-current="true"></button>
+        <button aria-label="Show serving cards and seeds"></button>
+        <button aria-label="Show tabletop cleanup"></button>
+      </div>
+      <dl class="stats" aria-label="SwiftWAM-Async deployment in the serving and cleanup demos, with the peak TensorRT FP8 setting">
+        <div><dt>Model size</dt><dd>0.63<span>B</span></dd></div>
+        <div><dt>Closed-loop rate</dt><dd>15 <span>Hz</span></dd><dd class="sub">Peak <b>30 Hz</b></dd></div>
+        <div><dt>Median request latency</dt><dd>13.3 <span>ms</span></dd><dd class="sub">Peak <b>7.5 ms</b></dd></div>
+        <div><dt>Deployment GPU</dt><dd>1× <span>RTX 4090</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="band" id="method" aria-labelledby="method-heading">
+      <div class="reading section">
+        <div class="section-heading">
+          <p class="kicker">Method</p>
+          <h2 id="method-heading">A rolling plan for real-time control</h2>
+        </div>
+        <div class="intro">
+          <p>As a robot passes a pack of cards to a guest, the guest moves their hand. The robot needs to change course immediately. How can it plan ahead and still react in time on a single consumer GPU?</p>
+          <p><strong>SwiftWAM</strong> predicts future visual features at several time scales. After initialization, it shifts the plan forward and refines it with one denoising step per decision. We train the world model and the inverse dynamics model from scratch, using frozen DINO and Flan-T5 encoders.</p>
+        </div>
+        <figure class="figure">
+          <a href="assets/method_arch.png" class="architecture" target="_blank" rel="noopener" aria-label="Enlarge the SwiftWAM architecture figure">
+            <img src="assets/method_arch.png" alt="A rolling world model predicts eight near and five far slots. Wrist Flow-IDM reads the near plan and sensor features. On a B20Z GPU, asynchronous decoding reduces the median time to action by 14 ms on RoboTwin." width="960" height="646" loading="lazy" decoding="async">
+            <span class="zoom-icon"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+          </a>
+          <figcaption><span>SwiftWAM architecture, rolling noise schedule and asynchronous execution.</span>
+            <a href="assets/teaser_swiftwam.png" target="_blank" rel="noopener">Overview figure <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </figcaption>
+        </figure>
+        <div class="features">
+          <article>
+            <div class="motif near" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h3>Predict near and far</h3>
+            <p>On RoboTwin, the model predicts each of the next eight visual frames. Five more predictions at frames 16, 24, 32, 48 and 64 give the near plan longer-term context.</p>
+          </article>
+          <article>
+            <div class="motif decode" aria-hidden="true"><i></i><i></i><i></i><i></i><svg width="18" height="18" class="icon"><use href="#i-arrow"/></svg><i></i><i></i><i></i><i></i></div>
+            <h3>Decode the near plan</h3>
+            <p>Wrist Flow-IDM combines the near plan with camera features and joint state to produce actions. The language instruction reaches the controller only through the plan.</p>
+          </article>
+          <article>
+            <div class="motif async" aria-hidden="true"><i></i><i></i></div>
+            <h3>Act before updating</h3>
+            <p>SwiftWAM-Async decodes actions from the shifted plan and fresh sensor readings before updating the world model. On RoboTwin with DINOv2-S and a B20Z GPU, median latency falls from 50.7 to 36.7 ms.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="reading section" id="results" aria-labelledby="results-heading">
+      <div class="section-heading">
+        <p class="kicker">Results</p>
+        <h2 id="results-heading">From simulation to the real robot</h2>
+      </div>
+      <div class="benchmark">
+        <div class="tabs" aria-label="Benchmark" hidden>
+          <button id="tab-robotwin" aria-controls="robotwin">RoboTwin 2.0</button>
+          <button id="tab-libero" aria-controls="libero">LIBERO-Para</button>
+          <button id="tab-mikasa" aria-controls="mikasa">MIKASA</button>
+        </div>
+        <article id="robotwin" class="comparison">
+          <div>
+            <h3>RoboTwin 2.0 C2R</h3>
+            <p>Across 50 tasks and 10,000 episodes, SwiftWAM scores <strong>14.9 percentage points</strong> above π<sub>0.5</sub> on the same 3D re-rendered demonstrations. The action trajectories stay fixed as the scene appearance changes.</p>
+          </div>
+          <div class="chart">
+            <p>Average success rate · Easy and Hard</p>
+            <div class="ours"><span>SwiftWAM</span><i style="--score:78.73%"></i><b>78.73%</b></div>
+            <div class="ours variant"><span>SwiftWAM-Async</span><i style="--score:78.40%"></i><b>78.40%</b></div>
+            <div><span>GAWM-X</span><i style="--score:73.61%"></i><b>73.61%</b></div>
+            <div><span>LiLa-WAM-X</span><i style="--score:72.64%"></i><b>72.64%</b></div>
+            <div><span>π<sub>0.5</sub></span><i style="--score:63.83%"></i><b>63.83%</b></div>
+            <small class="chart-note"><strong>-X</strong> variants match the size of SwiftWAM’s world model (≈0.48B parameters).</small>
+          </div>
+        </article>
+        <article id="libero" class="comparison">
+          <div>
+            <h3>LIBERO-Para</h3>
+            <p>Can the robot follow a familiar instruction phrased in a new way? The 0.85B model reaches <strong>80.7%</strong> over 4,092 episodes without paraphrase augmentation. With additional synthetic training data, SwiftWAM-Async reaches 97.1%.</p>
+          </div>
+          <div class="chart">
+            <p>Success rate · Standard training data only</p>
+            <div class="ours"><span>SwiftWAM</span><i style="--score:80.7%"></i><b>80.7%</b></div>
+            <div><span>ResWAM</span><i style="--score:78.7%"></i><b>78.7%</b></div>
+            <div><span>LaWAM</span><i style="--score:75.4%"></i><b>75.4%</b></div>
+            <div><span>π<sub>0.5</sub></span><i style="--score:70.1%"></i><b>70.1%</b></div>
+            <div><span>Rolling-WAM</span><i style="--score:69.7%"></i><b>69.7%</b></div>
+          </div>
+        </article>
+        <article id="mikasa" class="comparison">
+          <div>
+            <h3>MIKASA-Robo-VLA</h3>
+            <p>In five hidden-cue tasks, the information needed to act disappears from view. SwiftWAM-Hist retains compressed features from the full episode. Its 55.8M-parameter world model helps it reach <strong>66.4%</strong> success.</p>
+          </div>
+          <div class="chart">
+            <p>Success rate · GAR-Hid tasks</p>
+            <div class="ours"><span>SwiftWAM-Hist</span><i style="--score:66.4%"></i><b>66.4%</b></div>
+            <div><span>MME-VLA</span><i style="--score:21.0%"></i><b>21.0%</b></div>
+            <div><span>π<sub>0.5</sub></span><i style="--score:14.7%"></i><b>14.7%</b></div>
+          </div>
+        </article>
+      </div>
+      <div class="robot-results">
+        <div>
+          <h3>69 real-world trials</h3>
+          <p>Two Piper arms share a workspace, with a main camera and a camera at each wrist. For the serving task, the guest either holds a hand still or moves it sideways during the handover.</p>
+          <a class="jump" href="#demos">Watch the rollouts <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <table>
+          <caption class="sr-only">Real-world task success and trial counts</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Successes</th><th scope="col">Rate</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Conveyor stacking</th><td>9 / 15</td><td>60.0%</td></tr>
+            <tr><th scope="row">Serving · stationary hand</th><td>14 / 15</td><td>93.3%</td></tr>
+            <tr><th scope="row">Serving · moving hand</th><td>20 / 32</td><td>62.5%</td></tr>
+            <tr><th scope="row">Tabletop cleanup</th><td>6 / 7</td><td>85.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="robot-results">
+        <div>
+          <h3>One RTX 4090</h3>
+          <p>With TensorRT FP8 and one action step per request, SwiftWAM-Async reaches 30&nbsp;Hz. Median client request latency is 7.5 ms, with 8.7 ms at the 95th percentile.</p>
+        </div>
+        <table>
+          <caption class="sr-only">Model, median latency and closed-loop replanning rate by deployment setup</caption>
+          <thead><tr><th scope="col">Setup</th><th scope="col">Model</th><th scope="col">Median</th><th scope="col">Closed&#8209;loop (replan)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">PyTorch eager, BF16</th><td>0.89B · 3 IDMs</td><td>51.8 ms</td><td>7.5 Hz <span class="steps">(4-step)</span></td></tr>
+            <tr><th scope="row">torch.compile + CUDA Graphs, FP8</th><td>0.63B · 1 IDM</td><td>13.3 ms</td><td>15 Hz <span class="steps">(2-step)</span></td></tr>
+            <tr class="peak"><th scope="row">TensorRT FP8 + dedup</th><td>0.63B · 1 IDM</td><td>7.5 ms</td><td>30 Hz <span class="steps">(1-step)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Commands are sent at 30&nbsp;Hz with 120&nbsp;Hz interpolation in all settings.</p>
+    </section>
+
+    <section class="band" id="citation" aria-labelledby="citation-heading">
+      <div class="reading cite-section">
+        <div class="cite-header">
+          <h2 id="citation-heading">Citation</h2>
+          <button class="copy" hidden><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+        </div>
+        <pre><code id="bibtex">@misc{chen2026swiftwam,
+  title         = {{SwiftWAM}: Rolling Multi-Horizon Latent World-Action Models
+                   from Scratch for Real-Time Manipulation},
+  author        = {Hao Chen and Guodong Lv and Kewei Zhang and Wenbo Huang
+                   and Yintianrun Zhang and Daquan Zhou},
+  year          = {2026},
+  eprint        = {2612.29342},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.29342}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#top" aria-label="SwiftWAM home"><img src="assets/wordmark.svg" width="120" height="20" alt="SwiftWAM"></a>
+    <a class="jump" href="#top">Back to top <svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </footer>
+
+  <dialog id="player" aria-labelledby="video-title">
+    <div class="modal-head">
+      <h2 id="video-title"></h2>
+      <button class="icon-btn" data-close aria-label="Close video" autofocus><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <video controls playsinline muted preload="none" aria-describedby="video-desc"></video>
+    <p class="playback-error" role="status" hidden>Playback is unavailable here. <a target="_blank" rel="noopener">Open the MP4 file</a></p>
+    <div class="modal-notes">
+      <div><p id="instruction"></p><p id="video-desc"></p></div>
+      <div class="switcher">
+        <button class="icon-btn" data-shift="-1" aria-label="Previous video"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="icon-btn" data-shift="1" aria-label="Next video"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="diagram" aria-labelledby="diagram-title">
+    <div class="modal-head">
+      <h2 id="diagram-title">SwiftWAM architecture</h2>
+      <button class="zoom">Zoom in</button>
+      <a class="icon-btn" href="assets/method_arch.png" aria-label="Open original figure" target="_blank" rel="noopener"><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+      <button class="icon-btn" data-close aria-label="Close figure" autofocus><svg width="18" height="18" class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="viewport" tabindex="0" aria-label="Scrollable diagram"><img src="assets/method_arch.png" loading="lazy" alt="Model architecture and latency comparison from Figure 2" width="960" height="646"></div>
+  </dialog>
+</body>
+</html>
