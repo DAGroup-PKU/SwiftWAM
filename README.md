@@ -9,6 +9,7 @@
   <a href="https://arxiv.org/abs/2612.29342"><img src="https://img.shields.io/badge/arXiv-2612.29342-b31b1b.svg"></a> &ensp;
   <a href="https://dagroup-pku.github.io/SwiftWAM/"><img src="https://img.shields.io/badge/Project-Page-9c1927.svg"></a> &ensp;
   <a href="https://huggingface.co/Laplx/SwiftWAM"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-ffc107.svg"></a> &ensp;
+  <a href="https://huggingface.co/papers/2612.29342"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Paper-ffc107.svg"></a> &ensp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
 </p>
 
